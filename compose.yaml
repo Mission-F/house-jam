@@ -1,0 +1,21 @@
+# House Jam - change ADMIN_PIN and SONOS_SUBNET, then: docker compose up -d
+services:
+  house-jam:
+    image: ghcr.io/mission-f/house-jam:latest
+    container_name: house-jam
+    ports:
+      - "8899:8899"
+    environment:
+      ADMIN_PIN: "change-me"             # your PIN: digits are easiest to type on a phone
+      SONOS_SUBNET: "192.168.1.0/24"     # the network your Sonos speakers are on
+      # PUBLIC_URL: "http://192.168.1.50:8899"   # optional: the address written in the QR code
+    volumes:
+      - house-jam-data:/data             # settings and Spotify connection
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 64m
+    restart: unless-stopped
+
+volumes:
+  house-jam-data:
