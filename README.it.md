@@ -37,8 +37,22 @@ House Jam nasce per il telefono: pulsanti grandi, uso con una mano, nessuno zoom
 ## Che cosa serve
 
 - Una o più casse **Sonos**.
-- **Spotify Premium**, già aggiunto come servizio nell'app Sonos. Se dall'app Sonos riesci a far suonare Spotify, sei a posto.
+- **Spotify Premium**, aggiunto come servizio nell'app Sonos. Se dall'app Sonos riesci già a far suonare Spotify, sei a posto. Altrimenti [aggiungilo ora](#aggiungi-spotify-a-sonos).
 - Un computer sempre acceso con **Docker**: un NAS, un mini PC, un Raspberry Pi. Deve stare sulla stessa rete delle casse.
+
+## Aggiungi Spotify a Sonos
+
+Salta questa parte se dall'app Sonos riesci già a far suonare Spotify. Altrimenti si fa una volta sola, dal telefono:
+
+1. Apri l'app **Sonos** e tocca l'icona **Account**.
+2. Tocca **Servizi di contenuti** (*Content Services*), poi **Aggiungi servizio di contenuti** (*Add Content Service*).
+3. Scegli **Spotify** e tocca **Aggiungi a Sonos** (*Add to Sonos*).
+4. Segui i passaggi sullo schermo e accedi con il tuo account Premium.
+5. Fai la prova: fai partire un brano di Spotify dall'app Sonos. Se lo senti, hai finito.
+
+I nomi in italiano possono essere un po' diversi a seconda della versione dell'app. Se qualcosa non corrisponde, c'è la [guida di Sonos](https://support.sonos.com/en/article/add-a-content-service-to-sonos) (in inglese).
+
+**Perché serve?** House Jam non trasmette musica. Dice alla cassa quale brano suonare, e la cassa lo prende direttamente da Spotify. Per questo House Jam è così leggera, e per questo la cassa ha bisogno del suo collegamento a Spotify.
 
 ## Installa
 
@@ -125,7 +139,7 @@ A fine serata spegni l'interruttore in cima ad **Altro**. Gli ospiti vedono che 
 | Problema | Prova così |
 |---|---|
 | Nessun Sonos trovato | Controlla `SONOS_SUBNET`. Nell'app Sonos guarda le impostazioni di privacy e sicurezza e verifica che UPnP sia attivo. |
-| La ricerca funziona ma non suona nulla | Fai partire qualcosa da Spotify dentro l'app Sonos. Se non va, aggiungi di nuovo Spotify lì. |
+| La ricerca funziona ma non suona nulla | Fai partire qualcosa da Spotify dentro l'app Sonos. Se non va, [aggiungi di nuovo Spotify](#aggiungi-spotify-a-sonos). |
 | La musica si ferma da sola | Probabilmente lo stesso account Spotify sta suonando su un altro dispositivo. |
 | Gli ospiti non aprono la pagina | Devono essere sullo stesso Wi-Fi. Molti router tengono la rete "ospiti" separata dal resto della casa. |
 | Le playlist di Spotify non mostrano i brani | Spotify non dà quell'elenco alle app. Puoi comunque farle partire. |

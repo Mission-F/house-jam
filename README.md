@@ -37,8 +37,22 @@ House Jam is designed for mobile first: large buttons, one-handed use, no accide
 ## What you need
 
 - One or more **Sonos** speakers.
-- **Spotify Premium**, already added as a service in the Sonos app. If Spotify plays from the Sonos app, you are fine.
+- **Spotify Premium**, added as a service in the Sonos app. If Spotify already plays from the Sonos app, you are fine. If not, [add it now](#add-spotify-to-sonos).
 - A computer that stays on, with **Docker**: a NAS, a mini PC, a Raspberry Pi. It must be on the same network as the speakers.
+
+## Add Spotify to Sonos
+
+Skip this if Spotify already plays from the Sonos app. Otherwise do it once, on your phone:
+
+1. Open the **Sonos** app and tap the **Account** icon.
+2. Tap **Content Services**, then **Add Content Service**.
+3. Choose **Spotify** and tap **Add to Sonos**.
+4. Follow the steps on the screen and log in with your Premium account.
+5. Check it: play any Spotify song from the Sonos app. If you hear it, you are done.
+
+In older versions of the Sonos app the path is **Settings → Services & Voice → Add a service**. If something does not match, see the [Sonos guide](https://support.sonos.com/en/article/add-a-content-service-to-sonos).
+
+**Why is this needed?** House Jam does not stream music. It tells the speaker which song to play, and the speaker gets it straight from Spotify. That is why House Jam is so light, and why the speaker needs its own link to Spotify.
 
 ## Install
 
@@ -125,7 +139,7 @@ When the evening is over, turn off the switch at the top of **More**. Guests see
 | Problem | Try this |
 |---|---|
 | No Sonos found | Check `SONOS_SUBNET`. In the Sonos app, look in the privacy and security settings and make sure UPnP is on. |
-| Search works but nothing plays | Play something from Spotify inside the Sonos app. If that fails, add Spotify there again. |
+| Search works but nothing plays | Play something from Spotify inside the Sonos app. If that fails, [add Spotify there again](#add-spotify-to-sonos). |
 | The music stops by itself | The same Spotify account is probably playing on another device. |
 | Guests cannot open the page | They must be on the same Wi-Fi. Many routers keep "guest" networks separate from the rest of the house. |
 | Spotify's own playlists do not show their songs | Spotify does not give that list to apps. You can still play them. |
