@@ -1473,6 +1473,28 @@ func control(a, id string, n int) error {
 		_, err = avt(ip, "Previous")
 	case "vol":
 		_, err = soap(sp.IP, "/MediaRenderer/RenderingControl/Control", "RenderingControl", "SetVolume", "InstanceID", "0", "Channel", "Master", "DesiredVolume", strconv.Itoa(max(0, min(100, n))))
+	case "seek":
+		// the song may have ended meanwhile: never move inside a different one
+		s := refresh(true)
+		if s.Error != "" {
+			return errors.New(s.Error)
+		}
+		if s.Now == nil || s.Dur < 1 || s.Now.ID != id {
+			return errors.New("the song has changed")
+		}
+		n = max(0, min(s.Dur-1, n))
+		if _, err = avt(ip, "Seek", "Unit", "REL_TIME", "Target", fmt.Sprintf("%d:%02d:%02d", n/3600, n/60%60, n%60)); err != nil {
+			return err
+		}
+		// Sonos reports the old position for a moment: wait, or the slider would jump back
+		for range 8 {
+			if r, e := avt(ip, "GetPositionInfo"); e == nil {
+				if d := secs(field(r, "RelTime")) - n; d > -3 && d < 4 {
+					break
+				}
+			}
+			time.Sleep(150 * time.Millisecond)
+		}
 	case "unqueue": // removes requests only: the current song and the playlist stay
 		s := refresh(true)
 		if s.Error != "" {

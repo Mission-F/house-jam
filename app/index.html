@@ -166,6 +166,23 @@ nav button[aria-selected=true]{color:#fff}
 .ck input{width:22px;height:22px;accent-color:var(--g)}
 .tk small{display:block;margin-top:6px;font-size:14px;font-weight:500}
 .acts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:350px}
+/* ---- position in the song: the admin can move it ---- */
+#seek{display:none;width:100%;margin:8px 0 0;touch-action:pan-y}
+.sk #seek{display:block}
+.sk .bar{display:none}
+.sk .time{margin-top:0}
+.neo .sk{display:flex;align-items:center;gap:12px}
+.neo .sk .time{display:contents}
+.neo .sk .time span{font-size:14px;font-weight:700;color:var(--mut);min-width:36px;text-align:right}
+.neo .sk .time span+span{order:1;text-align:left}
+.neo .sk .time span+span:before{content:none}
+.neo .sk #t0{order:-1}
+.neo #seek{flex:1;min-width:0;height:44px;margin:0}
+.neo #seek::-webkit-slider-runnable-track{height:8px;border-radius:8px;background:linear-gradient(90deg,var(--cit) var(--v,0%),#ffffff40 var(--v,0%))}
+.neo #seek::-moz-range-track{height:8px;border-radius:8px;background:#ffffff40}
+.neo #seek::-moz-range-progress{height:8px;border-radius:8px;background:var(--cit)}
+.neo #seek::-webkit-slider-thumb{width:24px;height:24px;margin-top:-8px}
+.neo #seek::-moz-range-thumb{width:24px;height:24px}
 /* ---- volume: precise buttons, same in both looks ---- */
 .vol input{touch-action:pan-y}
 .vol .ico{margin:0 -8px;color:var(--tx);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -376,7 +393,7 @@ nav button[aria-selected=true]{color:#fff}
         <div id="cover"></div>
         <div id="title"></div>
         <div id="artist"></div>
-        <div id="prg"><div class="bar"><i id="prog"></i></div><div class="time"><span id="t0"></span><span id="t1"></span></div></div>
+        <div id="prg"><input type="range" id="seek" min="0" max="1" aria-label="Position in the song"><div class="bar"><i id="prog"></i></div><div class="time"><span id="t0"></span><span id="t1"></span></div></div>
         <div id="ctl" hidden>
           <div class="ctl">
             <button class="ico" data-a="prev" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M6 5h2.500v14H6zM19 5v14L9 12z"/></svg></button>
@@ -489,6 +506,7 @@ var IT={
  "Your name": "Il tuo nome",
  "What's your name?": "Come ti chiami?",
  "Down by 1": "Abbassa di 1",
+ "Position in the song": "Posizione nel brano",
  "Up by 1": "Alza di 1",
  "Previous": "Precedente",
  "Play": "Riproduci",
@@ -620,6 +638,7 @@ var IT={
  "invalid song": "brano non valido",
  "too many songs to queue: play them instead": "troppi brani da mettere in coda: falli partire",
  "the queue is already empty": "la coda è già vuota",
+ "the song has changed": "la canzone è cambiata",
  "the queue has changed, try again": "la coda è cambiata, riprova",
  "unknown command": "comando sconosciuto",
  "invalid request": "richiesta non valida",
@@ -769,7 +788,7 @@ function fresh(){
   if(!st.v||st.v===ver)return;
   if(!ver){ver=st.v;return}
   var a=document.activeElement;
-  if(vBusy||(a&&a.tagName==="INPUT")||byId("q").value||!byId("qr").hidden||document.querySelector(".sheet:not([hidden])"))return;
+  if(vBusy||sBusy||(a&&a.tagName==="INPUT")||byId("q").value||!byId("qr").hidden||document.querySelector(".sheet:not([hidden])"))return;
   location.reload()}
 function playing(){return st.status==="PLAYING"||st.status==="TRANSITIONING"}
 // look chosen by the admin, same for everyone: the server already puts it in the page
@@ -795,7 +814,7 @@ function render(){
   if(render.c!==ck){render.c=ck;fill(byId("cover"),[n&&art?el("img",{src:art,alt:""}):el("div",{html:I.note})])}
   byId("title").textContent=n?n.title:T("Dead air");
   fill(byId("artist"),n?[n.artist,n.by?T(" · picked by "):"",n.by?el("span",{className:"by",textContent:T(n.by)}):""]:[mode==="admin"?T("Pick a playlist from your library."):T("Break the ice: pick the first one.")]);
-  byId("prg").hidden=!n||!st.dur;
+  byId("prg").hidden=!n||!st.dur;byId("prg").className=mode==="admin"?"sk":"";
   byId("note").textContent=T(st.note||"");byId("note").hidden=!st.note||mode!=="admin";
   var play=playing(),pb=byId("pp");document.body.classList.toggle("play",play);
   if(pb.dataset.s!==String(play)){pb.dataset.s=play;pb.innerHTML=play?I.pause:I.play;pb.setAttribute("aria-label",play?T("Pause"):T("Play"))}
@@ -815,8 +834,23 @@ function render(){
     if(mode==="admin"&&q.length)rows.push(resetBtn());
     fill(byId("queue"),rows)}}
 function bar(){var w=st.dur?Math.min(100,100*st.pos/st.dur)+"%":"0";byId("prog").style.width=w;byId("cover").style.setProperty("--p",w==="0"?"0%":w);if(byId("mprog"))byId("mprog").style.width=w;
-  byId("t0").textContent=mmss(Math.min(st.pos||0,st.dur||0));byId("t1").textContent=mmss(st.dur||0)}
-setInterval(function(){if(mode&&st.status==="PLAYING"&&!document.hidden){st.pos++;bar()}},1000);
+  if(!sBusy){byId("seek").max=st.dur||1;byId("seek").value=st.pos||0;seekFill()}
+  byId("t1").textContent=mmss(st.dur||0)}
+// moving inside the song: the slider follows the finger, the speaker gets only the last value
+var sBusy=false,sHeld=false,sSending=false,sId,sTo,sTm;
+function songId(){return st.now?st.now.id||"":null}
+function seekFill(){var b=byId("seek"),t=mmss(+b.value);b.style.setProperty("--v",100*b.value/b.max+"%");b.setAttribute("aria-valuetext",t+" / "+mmss(+b.max));byId("t0").textContent=t}
+function seekHold(){if(!sHeld){sHeld=true;sId=songId()}sBusy=true;clearTimeout(sTm);seekFill()}
+function seekTo(){seekHold();sHeld=false;sTo=+byId("seek").value;sTm=setTimeout(seekSend,150)}
+// let go exactly where it started: the browser reports no change, so nothing to send
+function letGo(id,f){["pointerup","pointercancel","blur"].forEach(function(x){byId(id).addEventListener(x,function(){setTimeout(f,300)})})}
+async function seekSend(){
+  if(sSending)return;
+  sSending=true;clearTimeout(timer);seq++;var n;
+  try{do{n=sTo;await api("ctl",{a:"seek",id:sId,n:n})}while(n!==sTo);if(songId()===sId)st.pos=n}
+  catch(e){toast(e.message,true)}
+  clearTimeout(sTm);sSending=false;sBusy=sHeld;bar();poll()}
+setInterval(function(){if(mode&&playing()&&!document.hidden){st.pos++;bar()}},1000);
 document.addEventListener("visibilitychange",poll);
 var sT,sN=0;
 function msg(t){return el("p",{className:"mut",style:"margin-top:20px",textContent:T(t)})}
@@ -919,8 +953,15 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"){sheet(false
 byId("addBig").onclick=function(){setTab("search")};
 document.querySelectorAll("[data-a]").forEach(function(b){b.onclick=function(){act("ctl",{a:b.dataset.a},b,true)}});
 byId("pp").onclick=function(){act("ctl",{a:this.dataset.s==="true"?"pause":"play"},this,true)};
+byId("seek").oninput=seekHold;
+byId("seek").onchange=seekTo;
+letGo("seek",function(){if(sHeld){sHeld=false;sBusy=sSending;bar()}});
+byId("seek").onkeydown=function(e){
+  var d={ArrowLeft:-5,ArrowDown:-5,ArrowRight:5,ArrowUp:5}[e.key];
+  if(d){e.preventDefault();seekHold();this.value=+this.value+d;seekTo()}};
 byId("vol").oninput=function(){vBusy=true;clearTimeout(vT);volFill()};
 byId("vol").onchange=function(){volTo(+this.value)};
+letGo("vol",function(){if(+byId("vol").value===st.volume&&!vSending)vBusy=false});
 byId("vdn").innerHTML=I.minus;byId("vup").innerHTML=I.more;hold(byId("vdn"),-1);hold(byId("vup"),1);
 fill(byId("looks"),[["vinile",T("Vinyl"),"pv v"],["classico",T("Spotify style"),"pv"]].map(function(x){
   return el("button",{"data-v":x[0],"aria-pressed":"false",onclick:async function(){if(await act("look",{mode:x[0]},this,true))look(x[0])}},[el("span",{className:x[2]},[el("i")]),x[1]])}));

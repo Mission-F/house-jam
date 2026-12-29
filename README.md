@@ -17,7 +17,7 @@ You stay in charge from your phone. It runs at home on a NAS or any Docker host,
 
 **You**, with a PIN, also get:
 
-- play, pause, skip, precise volume, and the choice of speaker;
+- play, pause, skip, a slider to move inside the song, precise volume, and the choice of speaker;
 - your playlists, your liked songs, albums, and Spotify's best-known playlists;
 - control of the queue: remove a song, empty the queue, or clear the whole Jam;
 - a switch that closes the Jam to guests when the evening is over;

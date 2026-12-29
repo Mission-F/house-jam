@@ -17,7 +17,7 @@ Tu comandi tutto dal telefono. Gira in casa, su un NAS o su qualsiasi computer c
 
 **Tu**, con un PIN, hai anche:
 
-- play, pausa, avanti, volume preciso e scelta della cassa;
+- play, pausa, avanti, uno slider per spostarsi nella canzone, volume preciso e scelta della cassa;
 - le tue playlist, i brani che ti piacciono, gli album e le playlist più note di Spotify;
 - il controllo della coda: togli una canzone, svuota la coda o azzera tutta la Jam;
 - un interruttore che chiude la Jam agli ospiti quando la serata finisce;
